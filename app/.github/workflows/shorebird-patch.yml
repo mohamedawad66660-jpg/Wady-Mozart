@@ -1,0 +1,55 @@
+name: Shorebird Patch
+run-name: Patch ${{ inputs.track }} (${{ inputs.release_version }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "المسار: staging للمشرفين فقط، stable لكل الطلاب"
+        type: choice
+        options: [staging, stable]
+        default: staging
+      release_version:
+        description: "نسخة الإصدار (latest أو مثل 1.0.0+1)"
+        type: string
+        default: latest
+
+concurrency: shorebird-patch
+
+jobs:
+  patch-android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # الأسرار موضوعة في Environment باسم production ومقيّدة بفرع main فقط
+    environment: production
+    env:
+      SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
+            "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" "$RUNNER_TEMP/upload.jks" > android/key.properties
+
+      - name: Shorebird patch (Android)
+        uses: shorebirdtech/shorebird-patch@v1
+        with:
+          platform: android
+          release-version: ${{ inputs.release_version }}
+          track: ${{ inputs.track }}

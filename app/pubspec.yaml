@@ -1,0 +1,27 @@
+name: study_app
+description: تطبيق المذاكرة مع معلم ذكي صوتي
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  supabase_flutter: ^2.8.0
+  flutter_webrtc: ^1.0.0
+  url_launcher: ^6.3.0
+  http: ^1.2.0
+  permission_handler: ^11.3.0
+  shorebird_code_push: ^2.0.4
+  camera: ^0.11.2
+  google_mlkit_face_detection: ^0.13.2
+  wakelock_plus: ^1.2.0
+  geolocator: ^14.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  uses-material-design: true
